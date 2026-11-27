@@ -1,0 +1,83 @@
+### Variaveis (instale a extensao REST Client no VS Code)
+@baseUrl = http://localhost:3000
+@token = COLE_AQUI_O_TOKEN_DO_LOGIN
+
+### Health check
+GET {{baseUrl}}/health
+
+### CT-01 - Cadastrar Responsavel
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "perfil": "ResponsavelAluno",
+  "nome": "Joao Pedro Santos",
+  "cpf": "55566677788",
+  "email": "joao.resp@teste.com",
+  "senha": "123456",
+  "telefone": "(12) 99222-3344",
+  "dataNascimento": "1983-04-12",
+  "sexo": "MASCULINO",
+  "endereco": {
+    "cep": "11660-100",
+    "logradouro": "Rua Sao Benedito",
+    "numero": "150",
+    "bairro": "Centro",
+    "cidade": "Caraguatatuba",
+    "estado": "SP"
+  }
+}
+
+### CT-02 - Login (Responsavel criado pelo seed)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "identificador": "maria.resp@caraguaedu.com",
+  "senha": "123456"
+}
+
+### CT-03 - Testar rota privada sem token (esperado HTTP 401)
+GET {{baseUrl}}/contratos
+
+### CT-04 - Testar validacao de email duplicado (esperado HTTP 409)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "perfil": "ResponsavelAluno",
+  "nome": "Teste Duplicado",
+  "cpf": "99988877766",
+  "email": "maria.resp@caraguaedu.com",
+  "senha": "123456",
+  "telefone": "(12) 99999-0000",
+  "dataNascimento": "1990-01-01",
+  "endereco": {
+    "cep": "11660-000",
+    "numero": "10",
+    "cidade": "Caraguatatuba",
+    "estado": "SP"
+  }
+}
+
+### CT-05 - Buscar professores disponiveis (com filtro opcional)
+GET {{baseUrl}}/professores?disciplina=Matematica
+
+### Consultar perfil logado (traz o ID do aluno vinculado)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### CT-06 - Criar contrato pedagogico (substitua alunoId e disponibilidadeId)
+POST {{baseUrl}}/contratos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "alunoId": "COLE_ID_DO_ALUNO",
+  "disponibilidadeId": "COLE_ID_DA_DISPONIBILIDADE",
+  "observacoes": "Reforco de Matematica - 2x por semana"
+}
+
+### Listar contratos do usuario autenticado
+GET {{baseUrl}}/contratos
+Authorization: Bearer {{token}}
