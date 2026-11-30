@@ -23,11 +23,13 @@ export interface IUsuario extends Document {
   perfil: PerfilUsuario;
   ativo: boolean;
   criadoEm: Date;
+  atualizadoEm: Date;
 }
 
 export interface IAluno extends IUsuario {
   escolaridade: Escolaridade;
   escola?: string;
+  dificuldadesAprendizagem?: string;
   responsavel?: Types.ObjectId;
 }
 
@@ -36,7 +38,7 @@ export interface IResponsavelAluno extends IUsuario {
 }
 
 export interface IProfessor extends IUsuario {
-  formacao: string;
+  formacao?: string;
   biografia?: string;
   voluntario: boolean;
   disciplinas: Types.ObjectId[];
@@ -86,11 +88,11 @@ const UsuarioSchema = new Schema<IUsuario>(
     },
     endereco: { type: EnderecoSchema, required: true },
     ativo: { type: Boolean, default: true },
-    criadoEm: { type: Date, default: Date.now },
   },
   {
     discriminatorKey: "perfil",
     collection: "usuarios",
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" },
   }
 );
 
@@ -103,9 +105,10 @@ export const AlunoModel = UsuarioModel.discriminator<IAluno>(
     escolaridade: {
       type: String,
       enum: Object.values(Escolaridade),
-      default: Escolaridade.FUNDAMENTAL_1,
+      default: Escolaridade.ANO_6,
     },
     escola: { type: String, trim: true, default: "" },
+    dificuldadesAprendizagem: { type: String, trim: true, default: "" },
     responsavel: { type: Schema.Types.ObjectId, ref: "Usuario" },
   })
 );
@@ -120,7 +123,7 @@ export const ResponsavelModel = UsuarioModel.discriminator<IResponsavelAluno>(
 export const ProfessorModel = UsuarioModel.discriminator<IProfessor>(
   PerfilUsuario.PROFESSOR,
   new Schema<IProfessor>({
-    formacao: { type: String, required: [true, "Formacao do professor obrigatoria"], trim: true },
+    formacao: { type: String, trim: true, default: "" },
     biografia: { type: String, trim: true, default: "" },
     voluntario: { type: Boolean, default: true },
     disciplinas: [{ type: Schema.Types.ObjectId, ref: "Disciplina" }],

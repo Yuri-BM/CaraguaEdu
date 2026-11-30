@@ -1,18 +1,18 @@
-### Variaveis (instale a extensao REST Client no VS Code)
+### Variaveis (extensao REST Client no VS Code)
 @baseUrl = http://localhost:3000
 @token = COLE_AQUI_O_TOKEN_DO_LOGIN
 
 ### Health check
 GET {{baseUrl}}/health
 
-### CT-01 - Cadastrar Responsavel
-POST {{baseUrl}}/usuarios
+### CT-01 - Cadastro com auto-login (retorna token JWT)
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
   "perfil": "ResponsavelAluno",
   "nome": "Joao Pedro Santos",
-  "cpf": "55566677788",
+  "cpf": "555.666.777-88",
   "email": "joao.resp@teste.com",
   "senha": "123456",
   "telefone": "(12) 99222-3344",
@@ -37,11 +37,11 @@ Content-Type: application/json
   "senha": "123456"
 }
 
-### CT-03 - Testar rota privada sem token (esperado HTTP 401)
-GET {{baseUrl}}/contratos
+### CT-03 - Rota privada sem token (esperado HTTP 401)
+GET {{baseUrl}}/perfil
 
-### CT-04 - Testar validacao de email duplicado (esperado HTTP 409)
-POST {{baseUrl}}/usuarios
+### CT-04 - Validacao de email duplicado (esperado HTTP 409)
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
@@ -60,12 +60,54 @@ Content-Type: application/json
   }
 }
 
-### CT-05 - Buscar professores disponiveis (com filtro opcional)
-GET {{baseUrl}}/professores?disciplina=Matematica
-
-### Consultar perfil logado (traz o ID do aluno vinculado)
-GET {{baseUrl}}/auth/me
+### Consultar meu perfil completo
+GET {{baseUrl}}/perfil
 Authorization: Bearer {{token}}
+
+### Atualizar dados do meu perfil
+PUT {{baseUrl}}/perfil
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "telefone": "(12) 98811-9999",
+  "endereco": {
+    "cep": "11673-000",
+    "logradouro": "Rua das Palmeiras",
+    "numero": "102",
+    "bairro": "Martim de Sa",
+    "cidade": "Caraguatatuba",
+    "estado": "SP"
+  }
+}
+
+### Alterar senha do perfil
+PATCH {{baseUrl}}/perfil/senha
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "senhaAtual": "123456",
+  "novaSenha": "123456"
+}
+
+### Cadastrar e vincular novo filho (Tela 4 do prototipo)
+POST {{baseUrl}}/perfil/filhos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Fulano da Silva",
+  "cpf": "777.888.999-00",
+  "dataNascimento": "2014-06-15",
+  "escolaridade": "6º ano",
+  "sexo": "MASCULINO",
+  "escola": "EMEF Caraguatatuba",
+  "dificuldadesAprendizagem": "Fracoes e multiplicacao"
+}
+
+### CT-05 - Buscar professores disponiveis
+GET {{baseUrl}}/professores?disciplina=Matematica
 
 ### CT-06 - Criar contrato pedagogico (substitua alunoId e disponibilidadeId)
 POST {{baseUrl}}/contratos
@@ -75,7 +117,7 @@ Authorization: Bearer {{token}}
 {
   "alunoId": "COLE_ID_DO_ALUNO",
   "disponibilidadeId": "COLE_ID_DA_DISPONIBILIDADE",
-  "observacoes": "Reforco de Matematica - 2x por semana"
+  "observacoes": "Reforco de Matematica - semanal"
 }
 
 ### Listar contratos do usuario autenticado

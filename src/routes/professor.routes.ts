@@ -15,12 +15,26 @@ router.post("/disciplinas", autenticarJWT, (req, res) =>
   professorController.criarDisciplina(req, res)
 );
 
-// cadastro de disponibilidade (somente perfil Professor)
+// gestao das proprias disponibilidades (somente perfil Professor)
+router.get(
+  "/minhas-disponibilidades",
+  autenticarJWT,
+  permitirPerfis(PerfilUsuario.PROFESSOR),
+  (req, res) => professorController.minhasDisponibilidades(req, res)
+);
+
 router.post(
   "/disponibilidades",
   autenticarJWT,
   permitirPerfis(PerfilUsuario.PROFESSOR),
   (req, res) => professorController.cadastrarDisponibilidade(req, res)
+);
+
+router.delete(
+  "/disponibilidades/:id",
+  autenticarJWT,
+  permitirPerfis(PerfilUsuario.PROFESSOR),
+  (req, res) => professorController.removerDisponibilidade(req, res)
 );
 
 export default router;

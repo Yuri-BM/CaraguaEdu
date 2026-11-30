@@ -7,6 +7,9 @@ import {
 } from "../models/Usuario";
 import { PerfilUsuario } from "../models/enums";
 
+const SELECT_FILHOS =
+  "nome cpf email escolaridade escola dificuldadesAprendizagem dataNascimento sexo";
+
 export class UsuarioDAO {
   async criar(perfil: PerfilUsuario, dados: any): Promise<IUsuario> {
     if (perfil === PerfilUsuario.ALUNO) {
@@ -25,30 +28,46 @@ export class UsuarioDAO {
     }
     return UsuarioModel.find(filtro).populate({
       path: "filhos",
-      select: "nome email escolaridade escola",
+      select: SELECT_FILHOS,
       strictPopulate: false,
     });
   }
 
   async buscarPorId(id: string): Promise<IUsuario | null> {
     return UsuarioModel.findById(id)
-      .populate({ path: "filhos", select: "nome cpf email escolaridade escola", strictPopulate: false })
-      .populate({ path: "disciplinas", select: "nome descricao", strictPopulate: false });
+      .populate({ path: "filhos", select: SELECT_FILHOS, strictPopulate: false })
+      .populate({ path: "disciplinas", select: "nome descricao", strictPopulate: false })
+      .populate({ path: "responsavel", select: "nome email telefone", strictPopulate: false });
+  }
+
+  async buscarPorIdComSenha(id: string): Promise<IUsuario | null> {
+    return UsuarioModel.findById(id).select("+senha");
   }
 
   async buscarParaLogin(identificador: string): Promise<IUsuario | null> {
-    // permite entrar com email ou cpf
     const limpo = identificador.trim();
-    return UsuarioModel.findOne({
-      $or: [{ email: limpo.toLowerCase() }, { cpf: limpo }],
-    }).select("+senha");
+    const apenasDigitos = limpo.replace(/\D/g, "");
+    const criterios: any[] = [{ email: limpo.toLowerCase() }, { cpf: limpo }];
+
+    if (apenasDigitos.length === 11) {
+      const cpfFormatado = apenasDigitos.replace(
+        /(\d{3})(\d{3})(\d{3})(\d{2})/,
+        "$1.$2.$3-$4"
+      );
+      criterios.push({ cpf: apenasDigitos }, { cpf: cpfFormatado });
+    }
+
+    return UsuarioModel.findOne({ $or: criterios }).select("+senha");
   }
 
   async atualizar(id: string, dados: any): Promise<IUsuario | null> {
     return UsuarioModel.findByIdAndUpdate(id, dados, {
       new: true,
       runValidators: true,
-    });
+    })
+      .populate({ path: "filhos", select: SELECT_FILHOS, strictPopulate: false })
+      .populate({ path: "disciplinas", select: "nome descricao", strictPopulate: false })
+      .populate({ path: "responsavel", select: "nome email telefone", strictPopulate: false });
   }
 
   async remover(id: string): Promise<IUsuario | null> {
@@ -61,6 +80,15 @@ export class UsuarioDAO {
     });
     await AlunoModel.findByIdAndUpdate(alunoId, {
       responsavel: responsavelId,
+    });
+  }
+
+  async desvincularFilho(responsavelId: string, alunoId: string): Promise<void> {
+    await ResponsavelModel.findByIdAndUpdate(responsavelId, {
+      $pull: { filhos: alunoId },
+    });
+    await AlunoModel.findByIdAndUpdate(alunoId, {
+      $unset: { responsavel: "" },
     });
   }
 }

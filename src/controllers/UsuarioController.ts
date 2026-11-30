@@ -9,8 +9,6 @@ export class UsuarioController {
   async criar(req: Request, res: Response): Promise<void> {
     try {
       const { perfil, senha, ...resto } = req.body;
-      // console.log("Body cadastro:", req.body);
-      // TODO: adicionar validacao dos digitos verificadores do CPF nas proximas versoes
 
       const perfilValido = (perfil as PerfilUsuario) || PerfilUsuario.RESPONSAVEL;
       if (!Object.values(PerfilUsuario).includes(perfilValido)) {
@@ -25,10 +23,12 @@ export class UsuarioController {
         return;
       }
 
+      const cpfLimpo = resto.cpf ? String(resto.cpf).replace(/\D/g, "") : "";
       const senhaHash = await bcrypt.hash(senha, 10);
 
       const novoUsuario = await usuarioDAO.criar(perfilValido, {
         ...resto,
+        cpf: cpfLimpo || resto.cpf,
         senha: senhaHash,
       });
 
@@ -40,7 +40,6 @@ export class UsuarioController {
         usuario: usuarioResposta,
       });
     } catch (err: any) {
-      // erro de chave duplicada no MongoDB (CPF ou email repetido)
       if (err?.code === 11000) {
         const campo = Object.keys(err.keyPattern || {})[0] || "campo";
         res.status(409).json({ erro: `Ja existe um usuario cadastrado com este ${campo}.` });
@@ -64,7 +63,7 @@ export class UsuarioController {
       const usuarios = await usuarioDAO.listarTodos(perfil);
       res.status(200).json(usuarios);
     } catch (err) {
-      console.log("Erro listar usuarios:", err);
+      console.error("Erro listar usuarios:", err);
       res.status(500).json({ erro: "Erro ao listar usuarios." });
     }
   }
@@ -87,7 +86,6 @@ export class UsuarioController {
       const { id } = req.params;
       const dadosAtualizacao = { ...req.body };
 
-      // nao deixa alterar o perfil ou senha direto por aqui sem hash
       delete dadosAtualizacao.perfil;
       if (dadosAtualizacao.senha) {
         dadosAtualizacao.senha = await bcrypt.hash(dadosAtualizacao.senha, 10);
