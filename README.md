@@ -1,22 +1,19 @@
-# Caraguá Edu — MVP v2 (CARPRC2 / IFSP Caraguatatuba)
+# Caraguá Edu — MVP v3 Full-Stack (CARPRC2 / IFSP Caraguatatuba)
 
 Plataforma digital voltada à conexão entre estudantes do Ensino Fundamental de Caraguatatuba, seus responsáveis e professores disponíveis para reforço escolar.
 
-## Novidades do MVP v2
+## Novidades da versão v3
 
-* **Cadastro completo com auto-login (`POST /auth/register`):** suporte aos perfis `ResponsavelAluno`, `Professor` e `Aluno`, com preenchimento automático de endereço via **ViaCEP** na interface web.
-* **Gerenciamento de Perfil (`/perfil`):** visualização e edição de dados pessoais, endereço e campos específicos de cada perfil (`formacao`/`biografia` para Professor; `escolaridade`/`escola`/`dificuldadesAprendizagem` para Aluno), alteração segura de senha (`PATCH /perfil/senha`) e exclusão da conta (`DELETE /perfil`).
-* **Cadastro e vínculo de filhos em 1 passo (`POST /perfil/filhos` e `DELETE /perfil/filhos/:alunoId`):** alinhado à Tela 4 do protótipo no Figma.
-* **Gestão de horários do professor (`GET /professores/minhas-disponibilidades` e `DELETE /professores/disponibilidades/:id`):** professores podem adicionar e remover horários livres direto pela aba **Meu Perfil**.
-* **Interface web completa (`public/index.html`):** 4 abas navegáveis (**Acesso & Cadastro**, **Meu Perfil**, **Professores** e **Contratos**).
-
-## Tecnologias
-
-* Node.js (LTS) + TypeScript
-* Express
-* MongoDB (local ou MongoDB Atlas) + Mongoose (discriminators para herança de `Usuario`)
-* JWT (`jsonwebtoken`) + `bcryptjs`
-* `dotenv`, `cors`, `tsx` e API pública ViaCEP
+* **Interface web responsiva mobile-first (`public/index.html`):** redesenhada com base na identidade visual e no fluxo das telas do protótipo no Figma (tema neutro de alto contraste em `#1a1d22`, `#f3f3f5` e `#ffffff`).
+* **Adaptação automática para qualquer dispositivo:**
+  * **Celular (`< 768px`):** navegação por barra inferior fixa (estilo app mobile), cards em coluna única e modais em formato *bottom sheet*.
+  * **Tablet (`768px – 1023px`):** formulários e listagens em grade de 2 colunas com modais centralizados.
+  * **Desktop (`>= 1024px`):** barra lateral fixa à esquerda (*sidebar*), cabeçalho limpo e grade responsiva de até 3 colunas.
+* **Fluxo completo integrado ao back-end real (Node.js + Express + MongoDB + JWT):**
+  * Login por e-mail/CPF + cadastro de Responsável ou Professor com consulta automática ao **ViaCEP**.
+  * Home personalizada por perfil (Responsável, Professor ou Aluno) com indicadores reais.
+  * Modal **Vincular filho** (alinhado à Tela 4) e modal **Perfil do Professor** com seleção de horário e criação real de contrato pedagógico (alinhado à Tela 6).
+  * Gerenciamento completo de perfil (`/perfil`): edição de dados, alteração de senha, exclusão de conta, gestão de filhos e agenda de horários do professor.
 
 ## Como executar
 
@@ -30,44 +27,21 @@ Plataforma digital voltada à conexão entre estudantes do Ensino Fundamental de
    cp .env.example .env
    ```
 
-3. Popule o banco com os dados iniciais (alinhados ao protótipo):
+3. Popule o banco de dados:
    ```bash
    npm run seed
    ```
 
-4. Inicie o servidor em modo desenvolvimento:
+4. Inicie o servidor:
    ```bash
    npm run dev
    ```
 
-5. Acesse no navegador: `http://localhost:3000`
+5. Acesse `http://localhost:3000` (no computador ou pelo celular na mesma rede).
 
-## Credenciais de teste (após `npm run seed`)
+## Contas de demonstração (senha: `123456`)
 
-Senha padrão para todas as contas de demonstração: **`123456`**
-
-* **Responsável:** `maria.resp@caraguaedu.com` (CPF: `44455566677`)
-* **Professor (Matemática):** `ricardo.prof@caraguaedu.com` (CPF: `11122233344`)
-* **Professora (Português/Ciências/História):** `helena.prof@caraguaedu.com` (CPF: `22233344455`)
-* **Aluno:** `lucas.aluno@caraguaedu.com` (CPF: `33344455566`)
-
-## Principais Endpoints
-
-| Método | Rota | Acesso | Descrição |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Público | Verificação de status da API |
-| `POST` | `/auth/register` | Público | Cadastro de conta com retorno de token JWT |
-| `POST` | `/auth/login` | Público | Login por e-mail ou CPF |
-| `GET` | `/perfil` | JWT | Retorna perfil completo do usuário logado |
-| `PUT` | `/perfil` | JWT | Atualiza dados pessoais, endereço e campos do perfil |
-| `PATCH` | `/perfil/senha` | JWT | Altera senha validando a senha atual |
-| `DELETE` | `/perfil` | JWT | Exclui a conta (bloqueado se houver contrato ativo) |
-| `POST` | `/perfil/filhos` | Responsável | Cadastra e vincula um filho (ou vincula por `alunoId`) |
-| `DELETE` | `/perfil/filhos/:alunoId` | Responsável | Desvincula filho do responsável |
-| `GET` | `/professores` | Público | Lista professores disponíveis (filtros: `disciplina`, `diaSemana`) |
-| `GET` | `/professores/minhas-disponibilidades` | Professor | Lista horários cadastrados do professor logado |
-| `POST` | `/professores/disponibilidades` | Professor | Cadastra novo horário livre |
-| `DELETE` | `/professores/disponibilidades/:id` | Professor | Remove horário livre não contratado |
-| `POST` | `/contratos` | Responsável | Cria contrato pedagógico com bloqueio de conflito |
-| `GET` | `/contratos` | JWT | Lista contratos do usuário autenticado |
-| `PATCH` | `/contratos/:id` | JWT | Atualiza status do contrato (`ENCERRADO`/`CANCELADO`) |
+* **Responsável:** `maria.resp@caraguaedu.com`
+* **Professor (Matemática):** `ricardo.prof@caraguaedu.com`
+* **Professora (Português/Ciências/História):** `helena.prof@caraguaedu.com`
+* **Aluno:** `lucas.aluno@caraguaedu.com`
