@@ -8,7 +8,7 @@ import contratoRoutes from "./contrato.routes";
 const routes = Router();
 
 routes.get("/health", (_req, res) => {
-  res.json({ status: "ok", projeto: "Caragua Edu - MVP v2" });
+  res.json({ status: "ok", projeto: "Caragua Edu - MVP v3" });
 });
 
 routes.use("/auth", authRoutes);

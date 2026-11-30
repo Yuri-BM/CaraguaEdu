@@ -1,0 +1,9 @@
+{
+  "name": "Caraguá Edu",
+  "short_name": "Caraguá Edu",
+  "description": "Plataforma de reforço escolar para alunos do Ensino Fundamental de Caraguatatuba",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f3f5",
+  "theme_color": "#1a1d22"
+}

@@ -1,7 +1,7 @@
 {
   "name": "caragua-edu-api",
-  "version": "2.0.0",
-  "description": "MVP v2 do Caragua Edu com cadastro, autenticacao JWT, gerenciamento de perfil, busca de professores e contratos pedagogicos (CARPRC2 - IFSP Caraguatatuba)",
+  "version": "3.0.0",
+  "description": "MVP v3 Full-Stack do Caragua Edu com interface responsiva mobile-first alinhada ao prototipo (CARPRC2 - IFSP Caraguatatuba)",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
