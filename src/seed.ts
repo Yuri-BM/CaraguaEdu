@@ -28,24 +28,25 @@ async function popularBanco() {
 
   const senhaPadrao = await bcrypt.hash("123456", 10);
 
-  // 1. Disciplinas basicas do Ensino Fundamental
-  const [mat, port, cien] = await DisciplinaModel.insertMany([
-    { nome: "Matematica", descricao: "Reforco de operacoes basicas, fracoes e algebra" },
-    { nome: "Lingua Portuguesa", descricao: "Leitura, interpretacao de texto e gramatica" },
+  // 1. Disciplinas do Ensino Fundamental
+  const [mat, port, cien, hist] = await DisciplinaModel.insertMany([
+    { nome: "Matematica", descricao: "Reforco de operacoes basicas, fracoes e raciocinio logico" },
+    { nome: "Portugues", descricao: "Leitura, interpretacao de texto, gramatica e redacao" },
     { nome: "Ciencias", descricao: "Ciencias da natureza para Ensino Fundamental" },
+    { nome: "Historia", descricao: "Historia geral e do Brasil para Ensino Fundamental" },
   ]);
 
-  // 2. Professores voluntarios em Caraguatatuba
-  const profAna = await ProfessorModel.create({
-    nome: "Ana Paula Mendes",
+  // 2. Professores (alinhados ao prototipo da documentacao + professores demo)
+  const profRicardo = await ProfessorModel.create({
+    nome: "Ricardo Lima",
     cpf: "11122233344",
-    email: "ana.prof@caraguaedu.com",
+    email: "ricardo.prof@caraguaedu.com",
     senha: senhaPadrao,
     telefone: "(12) 99123-4501",
-    dataNascimento: new Date("1990-05-14"),
-    sexo: Sexo.FEMININO,
-    formacao: "Licenciatura em Matematica - IFSP",
-    biografia: "Professora voluntaria de reforco para alunos do 5o ao 9o ano.",
+    dataNascimento: new Date("1988-05-14"),
+    sexo: Sexo.MASCULINO,
+    formacao: "Licenciado em Matematica pela UNESP",
+    biografia: "12 anos de experiencia com Ensino Fundamental II. Foco em raciocinio logico e fracoes.",
     voluntario: true,
     disciplinas: [mat._id],
     endereco: {
@@ -58,16 +59,16 @@ async function popularBanco() {
     },
   });
 
-  const profCarlos = await ProfessorModel.create({
-    nome: "Carlos Eduardo Souza",
+  const profHelena = await ProfessorModel.create({
+    nome: "Helena Duarte",
     cpf: "22233344455",
-    email: "carlos.prof@caraguaedu.com",
+    email: "helena.prof@caraguaedu.com",
     senha: senhaPadrao,
     telefone: "(12) 99765-1102",
-    dataNascimento: new Date("1986-11-02"),
-    sexo: Sexo.MASCULINO,
-    formacao: "Letras - Portugues",
-    biografia: "Apoio em leitura, redacao e ortografia no bairro Indaia.",
+    dataNascimento: new Date("1991-11-02"),
+    sexo: Sexo.FEMININO,
+    formacao: "Licenciatura em Letras - Portugues",
+    biografia: "Apoio em leitura, interpretacao de texto e ortografia no bairro Indaia.",
     voluntario: true,
     disciplinas: [port._id, cien._id],
     endereco: {
@@ -80,53 +81,70 @@ async function popularBanco() {
     },
   });
 
-  // 3. Horarios disponiveis
+  // 3. Horarios disponiveis (alinhados aos prints do prototipo)
   await DisponibilidadeModel.insertMany([
     {
-      professor: profAna._id,
+      professor: profRicardo._id,
       disciplina: mat._id,
-      diaSemana: DiaSemana.TERCA,
-      horaInicio: "14:00",
-      horaFim: "15:30",
-      disponivel: true,
-    },
-    {
-      professor: profAna._id,
-      disciplina: mat._id,
-      diaSemana: DiaSemana.QUINTA,
-      horaInicio: "16:00",
-      horaFim: "17:30",
-      disponivel: true,
-    },
-    {
-      professor: profCarlos._id,
-      disciplina: port._id,
       diaSemana: DiaSemana.SEGUNDA,
-      horaInicio: "09:00",
-      horaFim: "10:30",
+      horaInicio: "10:00",
+      horaFim: "11:00",
       disponivel: true,
     },
     {
-      professor: profCarlos._id,
-      disciplina: cien._id,
+      professor: profRicardo._id,
+      disciplina: mat._id,
       diaSemana: DiaSemana.QUARTA,
+      horaInicio: "10:00",
+      horaFim: "11:00",
+      disponivel: true,
+    },
+    {
+      professor: profRicardo._id,
+      disciplina: mat._id,
+      diaSemana: DiaSemana.SEXTA,
+      horaInicio: "14:00",
+      horaFim: "15:00",
+      disponivel: true,
+    },
+    {
+      professor: profHelena._id,
+      disciplina: port._id,
+      diaSemana: DiaSemana.TERCA,
+      horaInicio: "09:00",
+      horaFim: "10:00",
+      disponivel: true,
+    },
+    {
+      professor: profHelena._id,
+      disciplina: cien._id,
+      diaSemana: DiaSemana.QUINTA,
       horaInicio: "15:00",
       horaFim: "16:30",
       disponivel: true,
     },
+    {
+      professor: profHelena._id,
+      disciplina: hist._id,
+      diaSemana: DiaSemana.SEXTA,
+      horaInicio: "09:00",
+      horaFim: "10:00",
+      disponivel: true,
+    },
   ]);
 
-  // 4. Responsavel e Aluno de teste ja vinculados
+  // 4. Responsavel e Aluno ja vinculados para testes imediatos
   const alunoLucas = await AlunoModel.create({
     nome: "Lucas Oliveira",
     cpf: "33344455566",
     email: "lucas.aluno@caraguaedu.com",
     senha: senhaPadrao,
     telefone: "(12) 98811-2233",
-    dataNascimento: new Date("2014-03-20"),
+    dataNascimento: new Date("2012-03-20"),
     sexo: Sexo.MASCULINO,
-    escolaridade: Escolaridade.FUNDAMENTAL_2,
+    escolaridade: Escolaridade.ANO_9,
     escola: "EMEF Prof. Luiz Silvar do Prado",
+    dificuldadesAprendizagem: "Fracoes, equacoes do 1o grau e interpretacao de problemas.",
     endereco: {
       cep: "11673-000",
       logradouro: "Rua das Palmeiras",
@@ -161,10 +179,10 @@ async function popularBanco() {
 
   console.log("Seed finalizado com sucesso!");
   console.log("Credenciais de teste (senha para todos: 123456):");
-  console.log(" - Responsavel: maria.resp@caraguaedu.com");
-  console.log(" - Professor 1: ana.prof@caraguaedu.com");
-  console.log(" - Professor 2: carlos.prof@caraguaedu.com");
-  console.log(" - Aluno:       lucas.aluno@caraguaedu.com");
+  console.log(" - Responsavel: maria.resp@caraguaedu.com (CPF: 44455566677)");
+  console.log(" - Professor 1: ricardo.prof@caraguaedu.com (CPF: 11122233344)");
+  console.log(" - Professor 2: helena.prof@caraguaedu.com (CPF: 22233344455)");
+  console.log(" - Aluno:       lucas.aluno@caraguaedu.com (CPF: 33344455566)");
 
   await mongoose.disconnect();
 }

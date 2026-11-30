@@ -1,6 +1,7 @@
 {
   "info": {
-    "name": "Caragua Edu - MVP API",
+    "name": "Caragua Edu - MVP v2 (CARPRC2)",
+    "description": "Colecao completa de rotas do MVP v2 com Cadastro, Autenticacao JWT, Gerenciamento de Perfil, Professores e Contratos.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,86 +16,215 @@
   ],
   "item": [
     {
-      "name": "CT-01 Cadastrar Usuario",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "1. Autenticacao & Cadastro",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
           }
-        ],
-        "url": "{{baseUrl}}/usuarios",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"perfil\": \"ResponsavelAluno\",\n  \"nome\": \"Joao Pedro Santos\",\n  \"cpf\": \"55566677788\",\n  \"email\": \"joao.resp@teste.com\",\n  \"senha\": \"123456\",\n  \"telefone\": \"(12) 99222-3344\",\n  \"dataNascimento\": \"1983-04-12\",\n  \"sexo\": \"MASCULINO\",\n  \"endereco\": {\n    \"cep\": \"11660-100\",\n    \"logradouro\": \"Rua Sao Benedito\",\n    \"numero\": \"150\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"Caraguatatuba\",\n    \"estado\": \"SP\"\n  }\n}"
+        },
+        {
+          "name": "Cadastrar Conta (auto-login JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"ResponsavelAluno\",\n  \"nome\": \"Joao Pedro Santos\",\n  \"cpf\": \"55566677788\",\n  \"email\": \"joao.resp@teste.com\",\n  \"senha\": \"123456\",\n  \"telefone\": \"(12) 99222-3344\",\n  \"dataNascimento\": \"1983-04-12\",\n  \"sexo\": \"MASCULINO\",\n  \"endereco\": {\n    \"cep\": \"11660-100\",\n    \"logradouro\": \"Rua Sao Benedito\",\n    \"numero\": \"150\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"Caraguatatuba\",\n    \"estado\": \"SP\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Responsavel seed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificador\": \"maria.resp@caraguaedu.com\",\n  \"senha\": \"123456\"\n}"
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "CT-02 Login JWT (Seed)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "2. Gerenciamento de Perfil",
+      "item": [
+        {
+          "name": "Obter Meu Perfil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/perfil"
           }
-        ],
-        "url": "{{baseUrl}}/auth/login",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"identificador\": \"maria.resp@caraguaedu.com\",\n  \"senha\": \"123456\"\n}"
+        },
+        {
+          "name": "Atualizar Meu Perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/perfil",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefone\": \"(12) 98811-9999\",\n  \"endereco\": {\n    \"cep\": \"11673-000\",\n    \"logradouro\": \"Rua das Palmeiras\",\n    \"numero\": \"102\",\n    \"bairro\": \"Martim de Sa\",\n    \"cidade\": \"Caraguatatuba\",\n    \"estado\": \"SP\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Alterar Senha",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/perfil/senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senhaAtual\": \"123456\",\n  \"novaSenha\": \"novaSenha123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cadastrar e Vincular Filho",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/perfil/filhos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fulano da Silva\",\n  \"cpf\": \"77788899900\",\n  \"dataNascimento\": \"2014-06-15\",\n  \"escolaridade\": \"6\\u00ba ano\",\n  \"sexo\": \"MASCULINO\",\n  \"escola\": \"EMEF Caraguatatuba\",\n  \"dificuldadesAprendizagem\": \"Fracoes e raciocinio logico\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir Minha Conta",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/perfil"
+          }
         }
-      }
+      ]
     },
     {
-      "name": "CT-03 Rota Protegida Sem Token (401)",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/contratos"
-      }
-    },
-    {
-      "name": "CT-05 Buscar Professores Disponiveis",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/professores?disciplina=Matematica"
-      }
-    },
-    {
-      "name": "CT-06 Criar Contrato Pedagogico",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+      "name": "3. Professores & Disponibilidades",
+      "item": [
+        {
+          "name": "Buscar Professores Disponiveis",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/professores?disciplina=Matematica"
           }
-        ],
-        "url": "{{baseUrl}}/contratos",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"alunoId\": \"COLE_ID_DO_ALUNO\",\n  \"disponibilidadeId\": \"COLE_ID_DA_DISPONIBILIDADE\",\n  \"observacoes\": \"Reforco escolar semanal\"\n}"
+        },
+        {
+          "name": "Listar Disciplinas",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/professores/disciplinas"
+          }
+        },
+        {
+          "name": "Minhas Disponibilidades (Professor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/professores/minhas-disponibilidades"
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Listar Meus Contratos",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+      "name": "4. Contratos Pedagogicos",
+      "item": [
+        {
+          "name": "Listar Meus Contratos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/contratos"
           }
-        ],
-        "url": "{{baseUrl}}/contratos"
-      }
+        },
+        {
+          "name": "Criar Contrato",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/contratos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoId\": \"COLE_ID_DO_ALUNO\",\n  \"disponibilidadeId\": \"COLE_ID_DA_DISPONIBILIDADE\",\n  \"observacoes\": \"Reforco semanal de Matematica\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

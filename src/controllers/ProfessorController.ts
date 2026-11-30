@@ -75,6 +75,41 @@ export class ProfessorController {
     }
   }
 
+  async minhasDisponibilidades(req: Request, res: Response): Promise<void> {
+    try {
+      if (!req.usuario) {
+        res.status(401).json({ erro: "Nao autenticado." });
+        return;
+      }
+      const lista = await professorDAO.listarDisponibilidadesDoProfessor(req.usuario.id);
+      res.status(200).json(lista);
+    } catch (err) {
+      res.status(500).json({ erro: "Erro ao listar suas disponibilidades." });
+    }
+  }
+
+  async removerDisponibilidade(req: Request, res: Response): Promise<void> {
+    try {
+      if (!req.usuario) {
+        res.status(401).json({ erro: "Nao autenticado." });
+        return;
+      }
+      const removida = await professorDAO.removerDisponibilidade(
+        req.params.id,
+        req.usuario.id
+      );
+      if (!removida) {
+        res.status(404).json({
+          erro: "Disponibilidade nao encontrada ou ja vinculada a um contrato ativo.",
+        });
+        return;
+      }
+      res.status(200).json({ mensagem: "Horario removido com sucesso." });
+    } catch (err) {
+      res.status(400).json({ erro: "Erro ao remover disponibilidade." });
+    }
+  }
+
   async buscarProfessoresDisponiveis(req: Request, res: Response): Promise<void> {
     try {
       const disciplinaQuery = req.query.disciplina ? String(req.query.disciplina) : undefined;
@@ -82,7 +117,6 @@ export class ProfessorController {
 
       let disciplinaId: string | undefined;
 
-      // permite filtrar tanto pelo ObjectId quanto pelo nome da materia (ex: ?disciplina=Matematica)
       if (disciplinaQuery) {
         if (/^[0-9a-fA-F]{24}$/.test(disciplinaQuery)) {
           disciplinaId = disciplinaQuery;
@@ -101,7 +135,6 @@ export class ProfessorController {
         diaSemana,
       });
 
-      // agrupa os horarios livres por professor para facilitar a exibicao na tela
       const mapaProfessores = new Map<string, any>();
 
       for (const item of horariosLivres) {

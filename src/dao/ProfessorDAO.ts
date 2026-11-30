@@ -28,6 +28,23 @@ export class ProfessorDAO {
     return disp;
   }
 
+  async listarDisponibilidadesDoProfessor(professorId: string) {
+    return DisponibilidadeModel.find({ professor: professorId })
+      .populate("disciplina", "nome descricao")
+      .sort({ diaSemana: 1, horaInicio: 1 });
+  }
+
+  async removerDisponibilidade(
+    id: string,
+    professorId: string
+  ): Promise<IDisponibilidade | null> {
+    return DisponibilidadeModel.findOneAndDelete({
+      _id: id,
+      professor: professorId,
+      disponivel: true,
+    });
+  }
+
   async buscarDisponibilidadesLivres(filtros: {
     disciplinaId?: string;
     diaSemana?: string;

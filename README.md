@@ -1,87 +1,73 @@
-# Caraguá Edu — MVP (CARPRC2)
+# Caraguá Edu — MVP v2 (CARPRC2 / IFSP Caraguatatuba)
 
-Projeto acadêmico desenvolvido para a disciplina **CARPRC2** (IFSP – Câmpus Caraguatatuba) com o objetivo de conectar alunos do Ensino Fundamental com dificuldades de aprendizagem, seus responsáveis e professores disponíveis para reforço escolar no município.
+Plataforma digital voltada à conexão entre estudantes do Ensino Fundamental de Caraguatatuba, seus responsáveis e professores disponíveis para reforço escolar.
 
-**Integrantes:**
-- Gilliard Willian de Oliveira
-- Rafael Aguiar da Silva
-- Yúri Barbosa Murakami
+## Novidades do MVP v2
 
----
+* **Cadastro completo com auto-login (`POST /auth/register`):** suporte aos perfis `ResponsavelAluno`, `Professor` e `Aluno`, com preenchimento automático de endereço via **ViaCEP** na interface web.
+* **Gerenciamento de Perfil (`/perfil`):** visualização e edição de dados pessoais, endereço e campos específicos de cada perfil (`formacao`/`biografia` para Professor; `escolaridade`/`escola`/`dificuldadesAprendizagem` para Aluno), alteração segura de senha (`PATCH /perfil/senha`) e exclusão da conta (`DELETE /perfil`).
+* **Cadastro e vínculo de filhos em 1 passo (`POST /perfil/filhos` e `DELETE /perfil/filhos/:alunoId`):** alinhado à Tela 4 do protótipo no Figma.
+* **Gestão de horários do professor (`GET /professores/minhas-disponibilidades` e `DELETE /professores/disponibilidades/:id`):** professores podem adicionar e remover horários livres direto pela aba **Meu Perfil**.
+* **Interface web completa (`public/index.html`):** 4 abas navegáveis (**Acesso & Cadastro**, **Meu Perfil**, **Professores** e **Contratos**).
 
-## Escopo do MVP entregue
+## Tecnologias
 
-Para entregar um protótipo funcional dentro do prazo da disciplina, esta versão implementa o núcleo do sistema:
-- **Gerenciamento de usuários e autenticação:** cadastro (perfis `Aluno`, `ResponsavelAluno` e `Professor`), vínculo de filhos ao responsável, hash de senhas com `bcryptjs` e login via `JWT`.
-- **Busca de professores disponíveis:** cadastro de disciplinas e horários livres e consulta com filtro por disciplina e dia da semana.
-- **Gerenciamento de contratos pedagógicos:** criação, listagem e encerramento de contratos entre responsável, aluno e horário do professor, bloqueando conflitos de agenda.
+* Node.js (LTS) + TypeScript
+* Express
+* MongoDB (local ou MongoDB Atlas) + Mongoose (discriminators para herança de `Usuario`)
+* JWT (`jsonwebtoken`) + `bcryptjs`
+* `dotenv`, `cors`, `tsx` e API pública ViaCEP
 
-> Módulos como moderação administrativa, fórum, acompanhamento pedagógico detalhado, classificações e gateway de pagamento (freemium) fazem parte da modelagem UML e ficam previstos para etapas futuras.
+## Como executar
 
----
-
-## Tecnologias utilizadas
-
-- **Node.js** + **TypeScript**
-- **Express** (API REST)
-- **MongoDB** + **Mongoose** (modelagem NoSQL com discriminadores e validação nos schemas)
-- **jsonwebtoken (JWT)** e **bcryptjs**
-- **cors**, **dotenv** e **tsx**
-
----
-
-## Estrutura de pastas
-
-```text
-src/
- ├── config/         # Conexao com o MongoDB
- ├── controllers/    # Regras de negocio (Auth, Usuario, Professor, Contrato)
- ├── dao/            # Acesso e persistencia no MongoDB via Mongoose
- ├── middlewares/    # Verificacao de token JWT e permissoes por perfil
- ├── models/         # Enums, interfaces e schemas do Mongoose
- ├── routes/         # Rotas REST do Express
- ├── seed.ts         # Script para popular dados iniciais de teste
- └── server.ts       # Inicializacao do servidor
-public/
- └── index.html      # Tela web simples para demonstracao rapida do MVP
-```
-
----
-
-## Como rodar no VS Code
-
-1. Certifique-se de ter **Node.js (v18+)** e **MongoDB** rodando localmente (ou uma string de conexão do **MongoDB Atlas**).
-2. Abra a pasta do projeto no VS Code e instale as dependências:
+1. Instale as dependências:
    ```bash
    npm install
    ```
-3. Crie o arquivo `.env` a partir do modelo:
+
+2. Crie o arquivo `.env` a partir do `.env.example` e configure sua `MONGODB_URI` (local ou MongoDB Atlas):
    ```bash
    cp .env.example .env
    ```
-   *(No Windows PowerShell: `Copy-Item .env.example .env`)*
-4. (Opcional, recomendado para demonstração) Popule o banco com usuários, disciplinas e horários de exemplo:
+
+3. Popule o banco com os dados iniciais (alinhados ao protótipo):
    ```bash
    npm run seed
    ```
-5. Inicie o servidor em modo desenvolvimento:
+
+4. Inicie o servidor em modo desenvolvimento:
    ```bash
    npm run dev
    ```
-6. Acesse `http://localhost:3000` no navegador para usar a tela de demonstração ou teste os endpoints usando o arquivo `requests.http` (extensão **REST Client** no VS Code) ou importando `CaraguaEdu.postman_collection.json` no Postman/Insomnia.
 
----
+5. Acesse no navegador: `http://localhost:3000`
 
-## Principais endpoints
+## Credenciais de teste (após `npm run seed`)
 
-| Método | Rota | Descrição | Auth |
-| :--- | :--- | :--- | :---: |
-| `POST` | `/usuarios` | Cadastra usuário (`Aluno`, `ResponsavelAluno`, `Professor`) | Não |
-| `POST` | `/auth/login` | Realiza login com CPF/e-mail e senha, retornando JWT | Não |
-| `GET` | `/auth/me` | Retorna os dados do usuário autenticado | JWT |
-| `POST` | `/usuarios/filhos` | Vincula um aluno ao responsável autenticado | JWT (Responsável) |
-| `GET` | `/professores` | Lista professores com horários disponíveis (`?disciplina=&diaSemana=`) | Não |
-| `POST` | `/professores/disponibilidades` | Cadastra novo horário livre para o professor | JWT (Professor) |
-| `POST` | `/contratos` | Cria contrato pedagógico e reserva o horário | JWT (Responsável) |
-| `GET` | `/contratos` | Lista os contratos do usuário autenticado | JWT |
-| `PATCH` | `/contratos/:id` | Atualiza status (`ENCERRADO`/`CANCELADO`) e libera o horário | JWT |
+Senha padrão para todas as contas de demonstração: **`123456`**
+
+* **Responsável:** `maria.resp@caraguaedu.com` (CPF: `44455566677`)
+* **Professor (Matemática):** `ricardo.prof@caraguaedu.com` (CPF: `11122233344`)
+* **Professora (Português/Ciências/História):** `helena.prof@caraguaedu.com` (CPF: `22233344455`)
+* **Aluno:** `lucas.aluno@caraguaedu.com` (CPF: `33344455566`)
+
+## Principais Endpoints
+
+| Método | Rota | Acesso | Descrição |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Público | Verificação de status da API |
+| `POST` | `/auth/register` | Público | Cadastro de conta com retorno de token JWT |
+| `POST` | `/auth/login` | Público | Login por e-mail ou CPF |
+| `GET` | `/perfil` | JWT | Retorna perfil completo do usuário logado |
+| `PUT` | `/perfil` | JWT | Atualiza dados pessoais, endereço e campos do perfil |
+| `PATCH` | `/perfil/senha` | JWT | Altera senha validando a senha atual |
+| `DELETE` | `/perfil` | JWT | Exclui a conta (bloqueado se houver contrato ativo) |
+| `POST` | `/perfil/filhos` | Responsável | Cadastra e vincula um filho (ou vincula por `alunoId`) |
+| `DELETE` | `/perfil/filhos/:alunoId` | Responsável | Desvincula filho do responsável |
+| `GET` | `/professores` | Público | Lista professores disponíveis (filtros: `disciplina`, `diaSemana`) |
+| `GET` | `/professores/minhas-disponibilidades` | Professor | Lista horários cadastrados do professor logado |
+| `POST` | `/professores/disponibilidades` | Professor | Cadastra novo horário livre |
+| `DELETE` | `/professores/disponibilidades/:id` | Professor | Remove horário livre não contratado |
+| `POST` | `/contratos` | Responsável | Cria contrato pedagógico com bloqueio de conflito |
+| `GET` | `/contratos` | JWT | Lista contratos do usuário autenticado |
+| `PATCH` | `/contratos/:id` | JWT | Atualiza status do contrato (`ENCERRADO`/`CANCELADO`) |

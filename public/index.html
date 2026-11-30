@@ -3,142 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Caraguá Edu - Demonstração MVP</title>
+  <title>Caraguá Edu — MVP v2</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; background: #f3f6f9; color: #1f2937; }
-    header { background: #1d4ed8; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 20px; }
-    main { max-width: 980px; margin: 24px auto; padding: 0 16px; display: grid; gap: 18px; }
-    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    .card h2 { margin-top: 0; font-size: 17px; color: #1e3a8a; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    input, select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-    button { background: #1d4ed8; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    header { background: #1d4ed8; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 19px; }
+    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    nav { background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: center; gap: 8px; padding: 10px 16px; flex-wrap: wrap; }
+    nav button { background: #e2e8f0; color: #1e293b; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
+    nav button.active { background: #1d4ed8; color: #fff; }
+    main { max-width: 960px; margin: 22px auto; padding: 0 16px 40px; }
+    .tab { display: none; }
+    .tab.active { display: grid; gap: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(15,23,42,.08); }
+    .card h2 { margin: 0 0 14px; font-size: 17px; color: #1e3a8a; }
+    .card h3 { margin: 16px 0 10px; font-size: 15px; color: #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #475569; font-weight: 600; }
+    input, select, textarea { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; width: 100%; font-weight: 400; }
+    textarea { resize: vertical; min-height: 68px; }
+    button { background: #1d4ed8; color: #fff; border: none; border-radius: 7px; padding: 9px 15px; cursor: pointer; font-size: 14px; font-weight: 600; }
     button:hover { background: #1e40af; }
     button.sec { background: #64748b; }
+    button.sec:hover { background: #475569; }
     button.danger { background: #dc2626; }
-    .item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; }
-    .tag { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 12px; padding: 2px 8px; border-radius: 12px; margin-right: 6px; }
-    .status { font-size: 13px; margin-top: 8px; color: #0f766e; }
+    button.danger:hover { background: #b91c1c; }
+    button.outline { background: transparent; color: #1d4ed8; border: 1px solid #1d4ed8; }
+    .pill-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    .pill { flex: 1; background: #e2e8f0; color: #1e293b; }
+    .pill.selected { background: #1d4ed8; color: #fff; }
+    .item { border: 1px solid #e2e8f0; border-radius: 9px; padding: 12px; margin-top: 10px; }
+    .tag { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 12px; padding: 2px 9px; border-radius: 12px; margin-right: 6px; font-weight: 600; }
+    .status { font-size: 13px; margin-top: 10px; color: #0f766e; font-weight: 600; }
     .erro { color: #b91c1c; }
-    small { color: #475569; }
+    .hidden { display: none !important; }
+    .perfil-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; background: #1d4ed8; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+    small { color: #64748b; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Caraguá Edu — MVP (CARPRC2)</h1>
-    <div id="usuarioLogado">Não autenticado</div>
+    <h1>Caraguá Edu — MVP v2</h1>
+    <div class="user-bar">
+      <span id="usuarioLogado">Visitante (não autenticado)</span>
+      <button id="btnSair" class="sec hidden" onclick="sair()">Sair</button>
+    </div>
   </header>
 
+  <nav>
+    <button id="nav-acesso" class="active" onclick="abrirAba('acesso')">Acesso &amp; Cadastro</button>
+    <button id="nav-perfil" onclick="abrirAba('perfil')">Meu Perfil</button>
+    <button id="nav-professores" onclick="abrirAba('professores')">Professores</button>
+    <button id="nav-contratos" onclick="abrirAba('contratos')">Contratos</button>
+  </nav>
+
   <main>
-    <!-- 1. Login -->
-    <section class="card">
-      <h2>1. Acesso (Login com JWT)</h2>
-      <div class="row">
-        <input id="loginEmail" type="text" placeholder="Email ou CPF" value="maria.resp@caraguaedu.com" style="min-width: 240px;" />
-        <input id="loginSenha" type="password" placeholder="Senha" value="123456" />
-        <button onclick="fazerLogin()">Entrar</button>
-        <button class="sec" onclick="sair()">Sair</button>
+    <!-- ABA 1: LOGIN E CADASTRO -->
+    <section id="tab-acesso" class="tab active">
+      <div class="card">
+        <h2>Entrar na Plataforma (JWT)</h2>
+        <div class="grid">
+          <label>CPF ou E-mail
+            <input id="loginId" value="maria.resp@caraguaedu.com" placeholder="CPF ou e-mail" />
+          </label>
+          <label>Senha
+            <input id="loginSenha" type="password" value="123456" placeholder="Senha" />
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button onclick="fazerLogin()">Fazer login</button>
+          <button class="outline" onclick="preencherDemo('maria.resp@caraguaedu.com')">Demo Responsável</button>
+          <button class="outline" onclick="preencherDemo('ricardo.prof@caraguaedu.com')">Demo Prof. Ricardo</button>
+          <button class="outline" onclick="preencherDemo('lucas.aluno@caraguaedu.com')">Demo Aluno</button>
+        </div>
+        <div id="msgLogin" class="status"></div>
       </div>
-      <small>Após rodar <code>npm run seed</code>, use <b>maria.resp@caraguaedu.com</b> / <b>123456</b> (Responsável).</small>
-      <div id="msgLogin" class="status"></div>
+
+      <div class="card">
+        <h2>Solicitar Cadastro (Nova Conta)</h2>
+        <div class="pill-group">
+          <button id="btnPerfilResp" class="pill selected" onclick="selecionarPerfilCadastro('ResponsavelAluno')">Responsável</button>
+          <button id="btnPerfilProf" class="pill" onclick="selecionarPerfilCadastro('Professor')">Professor</button>
+        </div>
+
+        <div class="grid">
+          <label>Nome completo *<input id="cadNome" placeholder="Ex: Maria da Silva" /></label>
+          <label>CPF *<input id="cadCpf" placeholder="000.000.000-00" /></label>
+          <label>Data de nascimento *<input id="cadNasc" type="date" /></label>
+          <label>Sexo
+            <select id="cadSexo">
+              <option value="FEMININO">Feminino</option>
+              <option value="MASCULINO">Masculino</option>
+              <option value="OUTRO">Outro</option>
+            </select>
+          </label>
+          <label>E-mail *<input id="cadEmail" type="email" placeholder="email@exemplo.com" /></label>
+          <label>Senha (mín. 6) *<input id="cadSenha" type="password" placeholder="******" /></label>
+          <label>Telefone *<input id="cadTel" placeholder="(12) 99999-0000" /></label>
+          <label>CEP * (busca ViaCEP)
+            <input id="cadCep" placeholder="11660-000" onblur="buscarCep('cad')" />
+          </label>
+          <label>Logradouro<input id="cadLogradouro" placeholder="Rua / Av." /></label>
+          <label>Número *<input id="cadNumero" placeholder="120" /></label>
+          <label>Complemento<input id="cadComplemento" placeholder="Apto / Casa" /></label>
+          <label>Bairro<input id="cadBairro" placeholder="Centro" /></label>
+          <label>Cidade<input id="cadCidade" value="Caraguatatuba" /></label>
+          <label>UF<input id="cadEstado" value="SP" maxlength="2" /></label>
+        </div>
+
+        <div id="camposProfCadastro" class="grid hidden" style="margin-top:10px;">
+          <label>Formação acadêmica<input id="cadFormacao" placeholder="Ex: Licenciatura em Matemática" /></label>
+          <label>Sobre / Experiência<input id="cadBiografia" placeholder="Breve descrição da experiência" /></label>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button onclick="realizarCadastro()">Criar conta e entrar</button>
+        </div>
+        <div id="msgCadastro" class="status"></div>
+      </div>
     </section>
 
-    <!-- 2. Busca de professores -->
-    <section class="card">
-      <h2>2. Encontrar Professores Disponíveis</h2>
-      <div class="row">
-        <input id="filtroDisciplina" type="text" placeholder="Disciplina (ex: Matematica)" />
-        <select id="filtroDia">
-          <option value="">Todos os dias</option>
-          <option value="SEGUNDA">Segunda</option>
-          <option value="TERCA">Terça</option>
-          <option value="QUARTA">Quarta</option>
-          <option value="QUINTA">Quinta</option>
-          <option value="SEXTA">Sexta</option>
-          <option value="SABADO">Sábado</option>
-        </select>
-        <button onclick="buscarProfessores()">Buscar</button>
+    <!-- ABA 2: MEU PERFIL -->
+    <section id="tab-perfil" class="tab">
+      <div id="perfilBloqueado" class="card">
+        <h2>Meu Perfil</h2>
+        <p>Faça login ou crie uma conta na aba <b>Acesso &amp; Cadastro</b> para gerenciar seu perfil.</p>
       </div>
-      <div id="listaProfessores"></div>
+
+      <div id="perfilConteudo" class="hidden" style="display:grid; gap:16px;">
+        <div class="card">
+          <div class="perfil-header">
+            <div id="perfilAvatar" class="avatar">CE</div>
+            <div>
+              <h2 id="perfilTitulo" style="margin:0;">Nome do Usuário</h2>
+              <span id="perfilBadge" class="tag">Perfil</span>
+              <small id="perfilSub"></small>
+            </div>
+          </div>
+
+          <h3>Dados Pessoais e Endereço</h3>
+          <div class="grid">
+            <label>Nome completo<input id="pfNome" /></label>
+            <label>E-mail<input id="pfEmail" type="email" /></label>
+            <label>Telefone<input id="pfTel" /></label>
+            <label>Data de nascimento<input id="pfNasc" type="date" /></label>
+            <label>Sexo
+              <select id="pfSexo">
+                <option value="FEMININO">Feminino</option>
+                <option value="MASCULINO">Masculino</option>
+                <option value="OUTRO">Outro</option>
+              </select>
+            </label>
+            <label>CEP (ViaCEP)<input id="pfCep" onblur="buscarCep('pf')" /></label>
+            <label>Logradouro<input id="pfLogradouro" /></label>
+            <label>Número<input id="pfNumero" /></label>
+            <label>Complemento<input id="pfComplemento" /></label>
+            <label>Bairro<input id="pfBairro" /></label>
+            <label>Cidade<input id="pfCidade" /></label>
+            <label>UF<input id="pfEstado" maxlength="2" /></label>
+          </div>
+
+          <!-- Campos exclusivos Professor -->
+          <div id="pfAreaProfessor" class="hidden" style="margin-top:12px;">
+            <h3>Informações do Professor</h3>
+            <div class="grid">
+              <label>Formação<input id="pfFormacao" /></label>
+              <label>Atuação voluntária
+                <select id="pfVoluntario">
+                  <option value="true">Sim (Voluntário)</option>
+                  <option value="false">Autônomo</option>
+                </select>
+              </label>
+            </div>
+            <label style="margin-top:10px;">Sobre o professor
+              <textarea id="pfBiografia"></textarea>
+            </label>
+          </div>
+
+          <!-- Campos exclusivos Aluno -->
+          <div id="pfAreaAluno" class="hidden" style="margin-top:12px;">
+            <h3>Dados Acadêmicos do Aluno</h3>
+            <div class="grid">
+              <label>Escolaridade
+                <select id="pfEscolaridade">
+                  <option value="1º ano">1º ano</option><option value="2º ano">2º ano</option>
+                  <option value="3º ano">3º ano</option><option value="4º ano">4º ano</option>
+                  <option value="5º ano">5º ano</option><option value="6º ano">6º ano</option>
+                  <option value="7º ano">7º ano</option><option value="8º ano">8º ano</option>
+                  <option value="9º ano">9º ano</option>
+                  <option value="FUNDAMENTAL_1">Fundamental I</option>
+                  <option value="FUNDAMENTAL_2">Fundamental II</option>
+                </select>
+              </label>
+              <label>Escola<input id="pfEscola" /></label>
+            </div>
+            <label style="margin-top:10px;">Principais dificuldades de aprendizagem
+              <textarea id="pfDificuldades"></textarea>
+            </label>
+          </div>
+
+          <div style="margin-top:14px;">
+            <button onclick="salvarPerfil()">Salvar alterações do perfil</button>
+          </div>
+          <div id="msgPerfil" class="status"></div>
+        </div>
+
+        <!-- Card Filhos (Responsável) -->
+        <div id="cardFilhos" class="card hidden">
+          <h2>Filhos Vinculados</h2>
+          <div id="listaFilhos"></div>
+
+          <h3>Cadastrar e Vincular Novo Filho(a) / Aluno</h3>
+          <div class="grid">
+            <label>Nome completo do aluno *<input id="filhoNome" /></label>
+            <label>CPF do aluno *<input id="filhoCpf" placeholder="000.000.000-00" /></label>
+            <label>Data de nascimento *<input id="filhoNasc" type="date" /></label>
+            <label>Escolaridade
+              <select id="filhoEscolaridade">
+                <option value="1º ano">1º ano</option><option value="2º ano">2º ano</option>
+                <option value="3º ano">3º ano</option><option value="4º ano">4º ano</option>
+                <option value="5º ano">5º ano</option><option value="6º ano" selected>6º ano</option>
+                <option value="7º ano">7º ano</option><option value="8º ano">8º ano</option>
+                <option value="9º ano">9º ano</option>
+              </select>
+            </label>
+            <label>Sexo
+              <select id="filhoSexo">
+                <option value="MASCULINO">Masculino</option>
+                <option value="FEMININO">Feminino</option>
+                <option value="OUTRO">Outro</option>
+              </select>
+            </label>
+            <label>Escola (opcional)<input id="filhoEscola" placeholder="Ex: EMEF Caraguatatuba" /></label>
+          </div>
+          <label style="margin-top:10px;">Principais dificuldades de aprendizagem (opcional)
+            <textarea id="filhoDificuldades" placeholder="Ex: Frações e interpretação de texto"></textarea>
+          </label>
+          <div style="margin-top:12px;">
+            <button onclick="cadastrarFilho()">Salvar e vincular aluno</button>
+          </div>
+          <div id="msgFilho" class="status"></div>
+        </div>
+
+        <!-- Card Horários (Professor) -->
+        <div id="cardHorariosProf" class="card hidden">
+          <h2>Meus Horários Disponíveis</h2>
+          <div class="grid">
+            <label>Disciplina
+              <select id="profDiscSelect"></select>
+            </label>
+            <label>Dia da semana
+              <select id="profDiaSelect">
+                <option value="SEGUNDA">Segunda</option><option value="TERCA">Terça</option>
+                <option value="QUARTA">Quarta</option><option value="QUINTA">Quinta</option>
+                <option value="SEXTA">Sexta</option><option value="SABADO">Sábado</option>
+              </select>
+            </label>
+            <label>Hora início<input id="profHoraIni" type="time" value="10:00" /></label>
+            <label>Hora fim<input id="profHoraFim" type="time" value="11:00" /></label>
+          </div>
+          <div style="margin-top:12px;">
+            <button onclick="adicionarHorario()">Adicionar horário</button>
+          </div>
+          <div id="msgHorario" class="status"></div>
+          <div id="listaHorariosProf"></div>
+        </div>
+
+        <!-- Card Segurança -->
+        <div class="card">
+          <h2>Segurança da Conta</h2>
+          <div class="grid">
+            <label>Senha atual<input id="senhaAtual" type="password" /></label>
+            <label>Nova senha (mín. 6)<input id="novaSenha" type="password" /></label>
+            <label>Confirmar nova senha<input id="confirmaSenha" type="password" /></label>
+          </div>
+          <div class="row" style="margin-top:12px; justify-content:space-between;">
+            <button onclick="alterarSenha()">Alterar senha</button>
+            <button class="danger" onclick="excluirConta()">Excluir minha conta</button>
+          </div>
+          <div id="msgSeguranca" class="status"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- 3. Contratos Pedagogicos -->
-    <section class="card">
-      <h2>3. Meus Contratos Pedagógicos</h2>
-      <div class="row">
-        <select id="selectFilho" style="min-width: 220px;">
-          <option value="">Selecione o aluno vinculado...</option>
-        </select>
-        <button class="sec" onclick="carregarContratos()">Atualizar lista</button>
+    <!-- ABA 3: PROFESSORES DISPONÍVEIS -->
+    <section id="tab-professores" class="tab">
+      <div class="card">
+        <h2>Encontrar Professores Disponíveis</h2>
+        <div class="grid">
+          <label>Disciplina<input id="filtroDisciplina" placeholder="Ex: Matematica, Portugues, Ciencias..." /></label>
+          <label>Dia da semana
+            <select id="filtroDia">
+              <option value="">Todos os dias</option>
+              <option value="SEGUNDA">Segunda</option><option value="TERCA">Terça</option>
+              <option value="QUARTA">Quarta</option><option value="QUINTA">Quinta</option>
+              <option value="SEXTA">Sexta</option><option value="SABADO">Sábado</option>
+            </select>
+          </label>
+          <label>Filho para o contrato (se Responsável)
+            <select id="selectFilho"><option value="">Selecione o aluno vinculado...</option></select>
+          </label>
+        </div>
+        <div style="margin-top:12px;">
+          <button onclick="buscarProfessores()">Buscar professores</button>
+        </div>
+        <div id="msgBusca" class="status"></div>
+        <div id="listaProfessores"></div>
       </div>
-      <div id="msgContrato" class="status"></div>
-      <div id="listaContratos"></div>
+    </section>
+
+    <!-- ABA 4: CONTRATOS -->
+    <section id="tab-contratos" class="tab">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Meus Contratos Pedagógicos</h2>
+          <button class="sec" onclick="carregarContratos()">Atualizar</button>
+        </div>
+        <div id="msgContrato" class="status"></div>
+        <div id="listaContratos"></div>
+      </div>
     </section>
   </main>
 
   <script>
     let token = localStorage.getItem("caragua_token") || "";
     let usuarioAtual = null;
+    let perfilCadastro = "ResponsavelAluno";
+
+    function abrirAba(nome) {
+      document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + nome).classList.add("active");
+      document.getElementById("nav-" + nome).classList.add("active");
+      if (nome === "perfil" && token) carregarPerfil();
+      if (nome === "professores") buscarProfessores();
+      if (nome === "contratos" && token) carregarContratos();
+    }
+
+    function setMsg(id, texto, erro = false) {
+      const el = document.getElementById(id);
+      el.className = erro ? "status erro" : "status";
+      el.textContent = texto;
+    }
+
+    function preencherDemo(email) {
+      document.getElementById("loginId").value = email;
+      document.getElementById("loginSenha").value = "123456";
+    }
+
+    function selecionarPerfilCadastro(perfil) {
+      perfilCadastro = perfil;
+      document.getElementById("btnPerfilResp").classList.toggle("selected", perfil === "ResponsavelAluno");
+      document.getElementById("btnPerfilProf").classList.toggle("selected", perfil === "Professor");
+      document.getElementById("camposProfCadastro").classList.toggle("hidden", perfil !== "Professor");
+    }
+
+    async function buscarCep(prefixo) {
+      const cep = document.getElementById(prefixo + "Cep").value.replace(/\D/g, "");
+      if (cep.length !== 8) return;
+      try {
+        const resp = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const dados = await resp.json();
+        if (!dados.erro) {
+          document.getElementById(prefixo + "Logradouro").value = dados.logradouro || "";
+          document.getElementById(prefixo + "Bairro").value = dados.bairro || "";
+          document.getElementById(prefixo + "Cidade").value = dados.localidade || "Caraguatatuba";
+          document.getElementById(prefixo + "Estado").value = dados.uf || "SP";
+        }
+      } catch (_) {}
+    }
 
     async function fazerLogin() {
-      const identificador = document.getElementById("loginEmail").value;
+      const identificador = document.getElementById("loginId").value.trim();
       const senha = document.getElementById("loginSenha").value;
-      const msg = document.getElementById("msgLogin");
-      msg.className = "status";
-
       const resp = await fetch("/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identificador, senha })
       });
       const data = await resp.json();
+      if (!resp.ok) return setMsg("msgLogin", data.erro || "Falha no login.", true);
 
+      token = data.token;
+      localStorage.setItem("caragua_token", token);
+      setMsg("msgLogin", "Login realizado com sucesso!");
+      await carregarPerfil();
+      abrirAba("perfil");
+    }
+
+    async function realizarCadastro() {
+      const body = {
+        perfil: perfilCadastro,
+        nome: document.getElementById("cadNome").value.trim(),
+        cpf: document.getElementById("cadCpf").value.trim(),
+        dataNascimento: document.getElementById("cadNasc").value,
+        sexo: document.getElementById("cadSexo").value,
+        email: document.getElementById("cadEmail").value.trim(),
+        senha: document.getElementById("cadSenha").value,
+        telefone: document.getElementById("cadTel").value.trim(),
+        endereco: {
+          cep: document.getElementById("cadCep").value.trim(),
+          logradouro: document.getElementById("cadLogradouro").value.trim(),
+          numero: document.getElementById("cadNumero").value.trim(),
+          complemento: document.getElementById("cadComplemento").value.trim(),
+          bairro: document.getElementById("cadBairro").value.trim(),
+          cidade: document.getElementById("cadCidade").value.trim() || "Caraguatatuba",
+          estado: document.getElementById("cadEstado").value.trim() || "SP",
+        }
+      };
+      if (perfilCadastro === "Professor") {
+        body.formacao = document.getElementById("cadFormacao").value.trim();
+        body.biografia = document.getElementById("cadBiografia").value.trim();
+      }
+
+      const resp = await fetch("/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json();
       if (!resp.ok) {
-        msg.className = "status erro";
-        msg.textContent = data.erro || "Falha no login.";
-        return;
+        const extra = data.detalhes ? " (" + data.detalhes.join("; ") + ")" : "";
+        return setMsg("msgCadastro", (data.erro || "Erro no cadastro.") + extra, true);
       }
 
       token = data.token;
       localStorage.setItem("caragua_token", token);
-      msg.textContent = "Autenticado! Token JWT salvo.";
+      setMsg("msgCadastro", "Conta criada com sucesso!");
       await carregarPerfil();
-      await carregarContratos();
+      abrirAba("perfil");
     }
 
     function sair() {
       token = "";
       usuarioAtual = null;
       localStorage.removeItem("caragua_token");
-      document.getElementById("usuarioLogado").textContent = "Não autenticado";
-      document.getElementById("listaContratos").innerHTML = "";
+      document.getElementById("usuarioLogado").textContent = "Visitante (não autenticado)";
+      document.getElementById("btnSair").classList.add("hidden");
+      document.getElementById("perfilBloqueado").classList.remove("hidden");
+      document.getElementById("perfilConteudo").classList.add("hidden");
+      document.getElementById("listaContratos").innerHTML = "<p>Faça login para ver seus contratos.</p>";
+      abrirAba("acesso");
     }
 
     async function carregarPerfil() {
       if (!token) return;
-      const resp = await fetch("/auth/me", {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!resp.ok) return;
-      usuarioAtual = await resp.json();
-      document.getElementById("usuarioLogado").textContent =
-        usuarioAtual.nome + " (" + usuarioAtual.perfil + ")";
+      const resp = await fetch("/perfil", { headers: { Authorization: "Bearer " + token } });
+      if (!resp.ok) return sair();
 
+      usuarioAtual = await resp.json();
+      document.getElementById("usuarioLogado").textContent = `${usuarioAtual.nome} (${usuarioAtual.perfil})`;
+      document.getElementById("btnSair").classList.remove("hidden");
+      document.getElementById("perfilBloqueado").classList.add("hidden");
+      document.getElementById("perfilConteudo").classList.remove("hidden");
+
+      const iniciais = usuarioAtual.nome.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+      document.getElementById("perfilAvatar").textContent = iniciais;
+      document.getElementById("perfilTitulo").textContent = usuarioAtual.nome;
+      document.getElementById("perfilBadge").textContent = usuarioAtual.perfil;
+      document.getElementById("perfilSub").textContent = `CPF: ${usuarioAtual.cpf} • ${usuarioAtual.email}`;
+
+      document.getElementById("pfNome").value = usuarioAtual.nome || "";
+      document.getElementById("pfEmail").value = usuarioAtual.email || "";
+      document.getElementById("pfTel").value = usuarioAtual.telefone || "";
+      document.getElementById("pfNasc").value = usuarioAtual.dataNascimento ? usuarioAtual.dataNascimento.slice(0, 10) : "";
+      document.getElementById("pfSexo").value = usuarioAtual.sexo || "OUTRO";
+
+      const end = usuarioAtual.endereco || {};
+      document.getElementById("pfCep").value = end.cep || "";
+      document.getElementById("pfLogradouro").value = end.logradouro || "";
+      document.getElementById("pfNumero").value = end.numero || "";
+      document.getElementById("pfComplemento").value = end.complemento || "";
+      document.getElementById("pfBairro").value = end.bairro || "";
+      document.getElementById("pfCidade").value = end.cidade || "Caraguatatuba";
+      document.getElementById("pfEstado").value = end.estado || "SP";
+
+      const isProf = usuarioAtual.perfil === "Professor";
+      const isResp = usuarioAtual.perfil === "ResponsavelAluno";
+      const isAluno = usuarioAtual.perfil === "Aluno";
+
+      document.getElementById("pfAreaProfessor").classList.toggle("hidden", !isProf);
+      document.getElementById("cardHorariosProf").classList.toggle("hidden", !isProf);
+      document.getElementById("cardFilhos").classList.toggle("hidden", !isResp);
+      document.getElementById("pfAreaAluno").classList.toggle("hidden", !isAluno);
+
+      if (isProf) {
+        document.getElementById("pfFormacao").value = usuarioAtual.formacao || "";
+        document.getElementById("pfBiografia").value = usuarioAtual.biografia || "";
+        document.getElementById("pfVoluntario").value = String(usuarioAtual.voluntario ?? true);
+        await carregarDisciplinasSelect();
+        renderHorariosProf(usuarioAtual.disponibilidades || []);
+      }
+
+      if (isAluno) {
+        document.getElementById("pfEscolaridade").value = usuarioAtual.escolaridade || "6º ano";
+        document.getElementById("pfEscola").value = usuarioAtual.escola || "";
+        document.getElementById("pfDificuldades").value = usuarioAtual.dificuldadesAprendizagem || "";
+      }
+
+      if (isResp) {
+        renderFilhos(usuarioAtual.filhos || []);
+      }
+    }
+
+    async function salvarPerfil() {
+      const body = {
+        nome: document.getElementById("pfNome").value.trim(),
+        email: document.getElementById("pfEmail").value.trim(),
+        telefone: document.getElementById("pfTel").value.trim(),
+        dataNascimento: document.getElementById("pfNasc").value,
+        sexo: document.getElementById("pfSexo").value,
+        endereco: {
+          cep: document.getElementById("pfCep").value.trim(),
+          logradouro: document.getElementById("pfLogradouro").value.trim(),
+          numero: document.getElementById("pfNumero").value.trim(),
+          complemento: document.getElementById("pfComplemento").value.trim(),
+          bairro: document.getElementById("pfBairro").value.trim(),
+          cidade: document.getElementById("pfCidade").value.trim(),
+          estado: document.getElementById("pfEstado").value.trim(),
+        }
+      };
+
+      if (usuarioAtual.perfil === "Professor") {
+        body.formacao = document.getElementById("pfFormacao").value.trim();
+        body.biografia = document.getElementById("pfBiografia").value.trim();
+        body.voluntario = document.getElementById("pfVoluntario").value === "true";
+      } else if (usuarioAtual.perfil === "Aluno") {
+        body.escolaridade = document.getElementById("pfEscolaridade").value;
+        body.escola = document.getElementById("pfEscola").value.trim();
+        body.dificuldadesAprendizagem = document.getElementById("pfDificuldades").value.trim();
+      }
+
+      const resp = await fetch("/perfil", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json();
+      if (!resp.ok) return setMsg("msgPerfil", data.erro || "Erro ao salvar.", true);
+      setMsg("msgPerfil", "Perfil atualizado com sucesso!");
+      await carregarPerfil();
+    }
+
+    function renderFilhos(filhos) {
       const sel = document.getElementById("selectFilho");
       sel.innerHTML = '<option value="">Selecione o aluno vinculado...</option>';
-      if (Array.isArray(usuarioAtual.filhos)) {
-        usuarioAtual.filhos.forEach(f => {
-          const opt = document.createElement("option");
-          opt.value = f._id;
-          opt.textContent = f.nome + " (" + (f.escola || "Aluno") + ")";
-          sel.appendChild(opt);
-        });
-        if (usuarioAtual.filhos.length > 0) {
-          sel.value = usuarioAtual.filhos[0]._id;
-        }
+      filhos.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f._id;
+        opt.textContent = `${f.nome} (${f.escolaridade || "Aluno"})`;
+        sel.appendChild(opt);
+      });
+      if (filhos.length > 0) sel.value = filhos[0]._id;
+
+      const div = document.getElementById("listaFilhos");
+      if (!filhos.length) {
+        div.innerHTML = "<p>Nenhum filho vinculado ainda.</p>";
+        return;
       }
+      div.innerHTML = filhos.map(f => `
+        <div class="item row" style="justify-content:space-between;">
+          <div>
+            <b>${f.nome}</b> <span class="tag">${f.escolaridade || ""}</span><br/>
+            <small>CPF: ${f.cpf} ${f.escola ? "• " + f.escola : ""}</small>
+            ${f.dificuldadesAprendizagem ? `<br/><small>Dificuldades: ${f.dificuldadesAprendizagem}</small>` : ""}
+          </div>
+          <button class="danger" onclick="desvincularFilho('${f._id}')">Desvincular</button>
+        </div>
+      `).join("");
+    }
+
+    async function cadastrarFilho() {
+      const body = {
+        nome: document.getElementById("filhoNome").value.trim(),
+        cpf: document.getElementById("filhoCpf").value.trim(),
+        dataNascimento: document.getElementById("filhoNasc").value,
+        escolaridade: document.getElementById("filhoEscolaridade").value,
+        sexo: document.getElementById("filhoSexo").value,
+        escola: document.getElementById("filhoEscola").value.trim(),
+        dificuldadesAprendizagem: document.getElementById("filhoDificuldades").value.trim(),
+      };
+      const resp = await fetch("/perfil/filhos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json();
+      if (!resp.ok) return setMsg("msgFilho", data.erro || "Erro ao vincular filho.", true);
+      setMsg("msgFilho", data.mensagem);
+      ["filhoNome", "filhoCpf", "filhoNasc", "filhoEscola", "filhoDificuldades"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      await carregarPerfil();
+    }
+
+    async function desvincularFilho(alunoId) {
+      const resp = await fetch("/perfil/filhos/" + alunoId, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token }
+      });
+      if (resp.ok) await carregarPerfil();
+    }
+
+    async function carregarDisciplinasSelect() {
+      const resp = await fetch("/professores/disciplinas");
+      const lista = await resp.json();
+      const sel = document.getElementById("profDiscSelect");
+      sel.innerHTML = lista.map(d => `<option value="${d._id}">${d.nome}</option>`).join("");
+    }
+
+    function renderHorariosProf(lista) {
+      const div = document.getElementById("listaHorariosProf");
+      if (!lista.length) {
+        div.innerHTML = "<p>Nenhum horário cadastrado.</p>";
+        return;
+      }
+      div.innerHTML = lista.map(h => `
+        <div class="item row" style="justify-content:space-between;">
+          <div>
+            <span class="tag">${h.disciplina?.nome || "Disciplina"}</span>
+            <b>${h.diaSemana}</b> (${h.horaInicio} - ${h.horaFim})
+            <small>— ${h.disponivel ? "Livre" : "Ocupado em contrato"}</small>
+          </div>
+          ${h.disponivel ? `<button class="danger" onclick="removerHorario('${h._id}')">Remover</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function adicionarHorario() {
+      const body = {
+        disciplinaId: document.getElementById("profDiscSelect").value,
+        diaSemana: document.getElementById("profDiaSelect").value,
+        horaInicio: document.getElementById("profHoraIni").value,
+        horaFim: document.getElementById("profHoraFim").value,
+      };
+      const resp = await fetch("/professores/disponibilidades", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json();
+      if (!resp.ok) return setMsg("msgHorario", data.erro || "Erro ao adicionar horário.", true);
+      setMsg("msgHorario", data.mensagem);
+      await carregarPerfil();
+    }
+
+    async function removerHorario(id) {
+      const resp = await fetch("/professores/disponibilidades/" + id, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token }
+      });
+      if (resp.ok) await carregarPerfil();
+    }
+
+    async function alterarSenha() {
+      const senhaAtual = document.getElementById("senhaAtual").value;
+      const novaSenha = document.getElementById("novaSenha").value;
+      const confirma = document.getElementById("confirmaSenha").value;
+      if (novaSenha !== confirma) return setMsg("msgSeguranca", "A confirmação da nova senha não confere.", true);
+
+      const resp = await fetch("/perfil/senha", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ senhaAtual, novaSenha })
+      });
+      const data = await resp.json();
+      if (!resp.ok) return setMsg("msgSeguranca", data.erro || "Erro ao alterar senha.", true);
+      setMsg("msgSeguranca", data.mensagem);
+      ["senhaAtual", "novaSenha", "confirmaSenha"].forEach(id => (document.getElementById(id).value = ""));
+    }
+
+    async function excluirConta() {
+      if (!confirm("Tem certeza que deseja excluir permanentemente sua conta?")) return;
+      const resp = await fetch("/perfil", {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token }
+      });
+      const data = await resp.json();
+      if (!resp.ok) return setMsg("msgSeguranca", data.erro || "Não foi possível excluir a conta.", true);
+      alert("Conta excluída com sucesso.");
+      sair();
     }
 
     async function buscarProfessores() {
@@ -151,24 +698,21 @@
       const resp = await fetch("/professores?" + params.toString());
       const data = await resp.json();
       const div = document.getElementById("listaProfessores");
-
-      if (!data.professores || data.professores.length === 0) {
-        div.innerHTML = "<p>Nenhum professor disponível encontrado para esse filtro.</p>";
+      if (!data.professores || !data.professores.length) {
+        div.innerHTML = "<p>Nenhum professor disponível encontrado.</p>";
         return;
       }
 
       div.innerHTML = data.professores.map(p => `
         <div class="item">
-          <b>${p.nome}</b> — <small>${p.formacao || ""}</small><br/>
-          <small>${p.biografia || ""} | ${p.cidade}</small>
+          <b>${p.nome}</b> — <small>${p.formacao || "Tutor pedagógico"}</small><br/>
+          <small>${p.biografia || ""} • ${p.cidade}</small>
           <div style="margin-top:8px;">
             ${p.horariosDisponiveis.map(h => `
-              <div style="margin-top:6px;">
+              <div class="row" style="margin-top:6px;">
                 <span class="tag">${h.disciplina?.nome || "Disciplina"}</span>
                 <span>${h.diaSemana} (${h.horaInicio} - ${h.horaFim})</span>
-                <button style="margin-left:8px; padding:4px 10px;" onclick="contratar('${h.disponibilidadeId}')">
-                  Criar Contrato
-                </button>
+                <button style="padding:5px 10px;" onclick="contratar('${h.disponibilidadeId}')">Solicitar Contrato</button>
               </div>
             `).join("")}
           </div>
@@ -177,70 +721,39 @@
     }
 
     async function contratar(disponibilidadeId) {
-      const msg = document.getElementById("msgContrato");
-      msg.className = "status";
-
-      if (!token) {
-        msg.className = "status erro";
-        msg.textContent = "Faça login como Responsável antes de criar um contrato.";
-        return;
-      }
-
+      if (!token) return setMsg("msgBusca", "Faça login como Responsável antes de contratar.", true);
       const alunoId = document.getElementById("selectFilho").value;
-      if (!alunoId) {
-        msg.className = "status erro";
-        msg.textContent = "Selecione um filho vinculado para o contrato.";
-        return;
-      }
+      if (!alunoId) return setMsg("msgBusca", "Vincule e selecione um filho antes de criar o contrato.", true);
 
       const resp = await fetch("/contratos", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: JSON.stringify({
-          alunoId,
-          disponibilidadeId,
-          observacoes: "Reforco escolar semanal"
-        })
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ alunoId, disponibilidadeId, observacoes: "Reforço escolar semanal" })
       });
       const data = await resp.json();
-
-      if (!resp.ok) {
-        msg.className = "status erro";
-        msg.textContent = data.erro || "Erro ao criar contrato.";
-        return;
-      }
-
-      msg.textContent = data.mensagem;
+      if (!resp.ok) return setMsg("msgBusca", data.erro || "Erro ao criar contrato.", true);
+      setMsg("msgBusca", data.mensagem);
       await buscarProfessores();
       await carregarContratos();
     }
 
     async function carregarContratos() {
       if (!token) return;
-      const resp = await fetch("/contratos", {
-        headers: { Authorization: "Bearer " + token }
-      });
+      const resp = await fetch("/contratos", { headers: { Authorization: "Bearer " + token } });
       const data = await resp.json();
       const div = document.getElementById("listaContratos");
-
-      if (!data.contratos || data.contratos.length === 0) {
+      if (!data.contratos || !data.contratos.length) {
         div.innerHTML = "<p>Nenhum contrato cadastrado ainda.</p>";
         return;
       }
-
       div.innerHTML = data.contratos.map(c => `
-        <div class="item">
-          <span class="tag">${c.status}</span>
-          <b>${c.disciplina?.nome || ""}</b> — Prof. ${c.professor?.nome || ""}<br/>
-          <small>Aluno: ${c.aluno?.nome || ""} | Horário: ${c.disponibilidade?.diaSemana} ${c.disponibilidade?.horaInicio}-${c.disponibilidade?.horaFim}</small>
-          ${c.status === "ATIVO" ? `
-            <div style="margin-top:8px;">
-              <button class="danger" style="padding:4px 10px;" onclick="encerrarContrato('${c._id}')">Encerrar contrato</button>
-            </div>
-          ` : ""}
+        <div class="item row" style="justify-content:space-between;">
+          <div>
+            <span class="tag">${c.status}</span>
+            <b>${c.disciplina?.nome || ""}</b> — Prof. ${c.professor?.nome || ""}<br/>
+            <small>Aluno: ${c.aluno?.nome || ""} • ${c.disponibilidade?.diaSemana} ${c.disponibilidade?.horaInicio}-${c.disponibilidade?.horaFim}</small>
+          </div>
+          ${c.status === "ATIVO" ? `<button class="danger" onclick="encerrarContrato('${c._id}')">Encerrar</button>` : ""}
         </div>
       `).join("");
     }
@@ -248,10 +761,7 @@
     async function encerrarContrato(id) {
       const resp = await fetch("/contratos/" + id, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
         body: JSON.stringify({ status: "ENCERRADO" })
       });
       if (resp.ok) {
@@ -260,11 +770,8 @@
       }
     }
 
-    // carrega professores ao abrir a pagina
     buscarProfessores();
-    if (token) {
-      carregarPerfil().then(carregarContratos);
-    }
+    if (token) carregarPerfil();
   </script>
 </body>
 </html>
